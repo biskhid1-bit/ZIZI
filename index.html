@@ -88,7 +88,14 @@ function show(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.ad
 function refresh(){document.getElementById('empAvailable').textContent=money(available());document.getElementById('empUnpaid').textContent=money(totalUnpaid());renderCredits();renderRepay();if(currentRole==='owner')renderOwner()}
 function renderCredits(){const q=(document.getElementById('search')?.value||'').toLowerCase(),body=document.getElementById('creditRows');if(!body)return;body.innerHTML='';db.credits.filter(c=>(c.name+c.phone+c.reason).toLowerCase().includes(q)).forEach((c,i)=>{let tr=document.createElement('tr');[i+1,c.name+' / '+c.phone,c.reason,money(c.amount),money(c.repaid),money(outstanding(c)),c.date].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)})}
 // PASTE YOUR FIREBASE CONFIG HERE
-const firebaseConfig={apiKey:"PASTE",authDomain:"PASTE",projectId:"PASTE",appId:"PASTE"};
+const firebaseConfig = {
+  apiKey: "AIzaSyCd7NtvA2wZmk1acG3567iTZI3Sy-4N0w8",
+  authDomain: "zizi-cc676.firebaseapp.com",
+  projectId: "zizi-cc676",
+  storageBucket: "zizi-cc676.firebasestorage.app",
+  messagingSenderId: "579736534568",
+  appId: "1:579736534568:web:ef9324715d4a389a8bbf1d"
+};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),fs=firebase.firestore(),inc=firebase.firestore.FieldValue.increment;
 fs.settings({cacheSizeBytes:firebase.firestore.CACHE_SIZE_UNLIMITED});
