@@ -1,118 +1,183 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b32">
-<title>ZIZI - Mobile Money Credit Manager</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>ZIZI Business Manager</title>
+<link rel="manifest" href="manifest.json">
 <style>
-:root{--green:#123b32;--green2:#1b6b52;--bg:#f3f6f4;--card:#fff;--ink:#17231f;--muted:#65736d;--line:#dce5df;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
-header{background:var(--green);color:#fff;padding:17px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-header h1{font-size:22px;margin:0}header small{opacity:.85}.wrap{max-width:900px;margin:auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px;margin:0 0 13px;box-shadow:0 2px 8px #10251b0a}
-h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 9px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.stat{background:#eef5f0;border-radius:10px;padding:12px}.stat b{display:block;font-size:20px;margin-top:5px}.muted{color:var(--muted);font-size:13px}
-label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd7d0;border-radius:8px;font:inherit;background:white}
-button{border:0;border-radius:8px;padding:11px 14px;background:var(--green2);color:white;font-weight:700;font-size:14px;cursor:pointer;margin:8px 5px 0 0}
-button.secondary{background:#e8efeb;color:var(--green)}button.danger{background:var(--red)}button:disabled{opacity:.5}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-nav{display:flex;gap:7px;overflow:auto;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)}
-nav button{white-space:nowrap;margin:0;padding:9px 12px;background:#e8efeb;color:var(--green)}
-nav button.active{background:var(--green);color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:570px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
-.tablewrap{overflow:auto}.hidden{display:none!important}.pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#fff1d6;color:#805400;font-size:12px}
-.notice{background:#fff8e8;border:1px solid #f1d99c;border-radius:9px;padding:10px;font-size:13px}
-.login{max-width:420px;margin:8vh auto}.right{margin-left:auto}
-.smallbtn{padding:6px 9px;font-size:12px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
-@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.row>*{min-width:100%}}
-</style></head>
+:root{font-family:Arial,sans-serif;color:#172b4d;background:#f3f6fa}
+*{box-sizing:border-box}body{margin:0}header{background:#102a43;color:white;padding:18px}
+main{max-width:850px;margin:auto;padding:14px}.card{background:white;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #102a4312}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
+input,select,button{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
+button{background:#1261a0;color:white;border:0;font-weight:bold;margin-top:12px}
+button.secondary{background:#e8eef5;color:#17324d}button.danger{background:#a83232}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none}
+nav{display:flex;gap:6px;overflow:auto;margin:10px 0}
+nav button{min-width:105px;margin:0;padding:10px 8px;font-size:13px}
+small,.muted{color:#66788a}.status{padding:9px;border-radius:8px;background:#fff4d6;margin:10px 0;font-size:13px}
+.good{background:#e4f6e9}.bad{background:#ffe7e7}.record{border-bottom:1px solid #e4e9ef;padding:10px 0}
+.stat{font-size:22px;font-weight:bold}.inline{display:flex;gap:8px;align-items:center}.inline>*{flex:1}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
-<header><div><h1>ZIZI</h1><small>MTN Mobile Money • Credit Manager</small></div><div id="session" class="muted" style="color:#fff"></div></header>
-<div id="login" class="wrap login">
- <div class="card"><h2>Sign in</h2><p class="muted">Use the email and password the owner gave you.</p>
- <label>Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password">
- <button onclick="login()">Sign in</button><p id="loginErr" style="color:#b42318"></p></div>
+<header><h1>ZIZI Business Manager</h1><div id="connection">Checking connection…</div></header>
+<main>
+<section id="login" class="card">
+<h2>Sign in</h2>
+<label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Sign in</button>
+<div id="loginMsg" class="muted"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div class="inline"><div><b id="who"></b><div class="muted" id="role"></div></div><button class="secondary" id="logoutBtn">Sign out</button></div>
+<div id="syncStatus" class="status">Sync status checking…</div>
 </div>
-<div id="app" class="hidden">
-<nav id="tabs"></nav><main class="wrap">
-<section id="employeeHome" class="page">
- <div class="card"><h2>Employee work area</h2><p class="muted">Enter customer credits and repayments. You cannot change cash totals, working capital, or delete records.</p>
- <div class="grid"><div class="stat">Available credit allocation<b id="empAvailable">UGX 10,000</b></div><div class="stat">Unpaid credits<b id="empUnpaid">UGX 0</b></div></div></div>
- <div class="card"><h2>Register a credit</h2><form id="creditForm">
- <label>Customer name</label><input id="cname" required>
- <label>Contact / phone number</label><input id="cphone" required inputmode="tel">
- <label>Reason for credit</label><input id="creason" required>
- <label>Amount (UGX)</label><input id="camount" type="number" min="1" step="1" required>
- <button type="submit">Save credit</button></form><p id="creditMsg" class="muted"></p></div>
- <div class="card"><h2>Record repayment</h2><label>Select unpaid credit</label><select id="repayCredit"></select>
- <label>Amount repaid (UGX)</label><input id="repayAmount" type="number" min="1" step="1">
- <button onclick="repay()">Save repayment</button><p id="repayMsg" class="muted"></p></div>
+<nav>
+<button data-tab="daily">Daily</button><button data-tab="credits">Credits</button>
+<button data-tab="commission">Commission</button><button data-tab="records">Records</button>
+<button data-tab="owner" id="ownerTab" class="hidden">Owner</button>
+</nav>
+
+<section id="daily" class="card tab">
+<h2>Daily cash and float report</h2>
+<label>Date</label><input id="dayDate" type="date">
+<div class="grid">
+<div><label>Opening cash (UGX)</label><input id="openCash" type="number" min="0"></div>
+<div><label>Closing cash (UGX)</label><input id="closeCash" type="number" min="0"></div>
+<div><label>Opening MoMo float (UGX)</label><input id="openFloat" type="number" min="0"></div>
+<div><label>Closing MoMo float (UGX)</label><input id="closeFloat" type="number" min="0"></div>
+</div>
+<label>Notes / explanation</label><input id="dailyNote" placeholder="Optional">
+<button id="saveDaily">Save daily report</button>
+<div id="dailyResult" class="muted"></div>
 </section>
-<section id="creditsPage" class="page hidden"><div class="card"><h2>Customer credit records</h2><input id="search" placeholder="Search name, phone or reason" oninput="renderCredits()"><div class="tablewrap"><table><thead><tr><th>S/N</th><th>Customer / Contact</th><th>Reason</th><th>Credit</th><th>Repaid</th><th>Outstanding</th><th>Date</th></tr></thead><tbody id="creditRows"></tbody></table></div></div></section>
-<section id="ownerPage" class="page hidden">
- <div class="card"><h2>Owner dashboard</h2><div class="grid">
- <div class="stat">Working capital<b id="capitalView">UGX 0</b></div><div class="stat">General total<b id="generalView">UGX 0</b></div><div class="stat">Daily difference<b id="differenceView">UGX 0</b></div><div class="stat">Unpaid credits<b id="ownerUnpaid">UGX 0</b></div>
- </div></div>
- <div class="card"><h2>Daily totals</h2><div class="row"><div><label>Opening total (UGX)</label><input id="opening" type="number" min="0"></div><div><label>Closing total (UGX)</label><input id="closing" type="number" min="0"></div></div><button onclick="saveDaily()">Save daily totals</button><p id="dailyMsg" class="muted"></p></div>
- <div class="card"><h2>Working capital record</h2><div class="row"><div><label>Increase or reduction</label><select id="capType"><option value="add">Increase (+)</option><option value="subtract">Reduction (-)</option></select></div><div><label>Amount (UGX)</label><input id="capAmount" type="number" min="1"></div></div><label>Reason</label><input id="capReason"><button onclick="capitalChange()">Save capital change</button></div>
- <div class="card"><h2>General total adjustment</h2><div class="row"><div><label>Adjustment</label><select id="genType"><option value="add">Increase (+)</option><option value="subtract">Reduction (-)</option></select></div><div><label>Amount (UGX)</label><input id="genAmount" type="number" min="1"></div></div><label>Reason</label><input id="genReason"><button onclick="generalChange()">Save adjustment</button></div>
- <div class="card"><h2>Backup</h2><button onclick="backup()">Download backup</button><label>Import old backup</label><input id="restoreFile" type="file" accept=".json,application/json"><button onclick="restore()">Import records</button></div>
- <div class="card"><h2>Activity history</h2><div class="tablewrap"><table><thead><tr><th>Date / time</th><th>User</th><th>Activity</th><th>Details</th></tr></thead><tbody id="auditRows"></tbody></table></div></div>
+
+<section id="credits" class="card tab hidden">
+<h2>Customer credit</h2>
+<label>Customer name</label><input id="creditName">
+<label>Phone / contact</label><input id="creditPhone" inputmode="tel">
+<label>Reason</label><input id="creditReason">
+<label>Amount (UGX)</label><input id="creditAmount" type="number" min="1">
+<button id="addCredit">Record credit</button>
+<h2 style="margin-top:22px">Repayment</h2>
+<label>Credit record ID</label><input id="repayId" placeholder="Copy ID from records">
+<label>Repayment amount (UGX)</label><input id="repayAmount" type="number" min="1">
+<button id="repayCredit">Record repayment</button>
+<div id="creditInfo"></div>
 </section>
-</main></div>
-<footer>ZIZI saves records online. Download backups regularly.</footer>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<section id="commission" class="card tab hidden">
+<h2>Commission entry</h2>
+<label>Service / description</label><input id="commissionDesc">
+<label>Commission amount (UGX)</label><input id="commissionAmount" type="number" min="1">
+<button id="addCommission">Save commission</button>
+<div id="commissionInfo"></div>
+</section>
+
+<section id="records" class="card tab hidden">
+<h2>Recent records</h2><div id="recordList"></div>
+<button class="secondary" id="backupBtn">Download backup (JSON)</button>
+</section>
+
+<section id="owner" class="card tab hidden">
+<h2>Owner settings</h2>
+<label>Allocated working capital (UGX)</label><input id="capital" type="number" min="0">
+<label>General business total (UGX)</label><input id="generalTotal" type="number" min="0">
+<label>Credit allocation limit (UGX)</label><input id="creditLimit" type="number" min="0">
+<button id="saveSettings">Save owner settings</button>
+<div id="ownerSummary"></div>
+<p class="muted">Only the owner account can change these settings. Employee accounts cannot edit capital, general total or the credit limit.</p>
+</section>
+</section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-function money(n){return 'UGX '+Number(n||0).toLocaleString('en-UG')}
-function outstanding(c){return Math.max(0,c.amount-c.repaid)}
-function totalUnpaid(){return db.credits.reduce((s,c)=>s+outstanding(c),0)}
-function available(){return Math.max(0,10000-totalUnpaid())}
-function stamp(){return new Date().toLocaleString()}
-function buildTabs(){const t=document.getElementById('tabs');t.innerHTML='';const items=currentRole==='owner'?[['ownerPage','Owner dashboard'],['employeeHome','Enter credits'],['creditsPage','Credit records']]:[['employeeHome','Enter credits'],['creditsPage','Credit records']];items.forEach((it,i)=>{let b=document.createElement('button');b.textContent=it[1];b.onclick=()=>show(it[0],b);if(i===0)b.classList.add('active');t.appendChild(b)});let out=document.createElement('button');out.textContent='Sign out';out.className='right';out.onclick=logout;t.appendChild(out);document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(items[0][0]).classList.remove('hidden')}
-function show(id,b){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');refresh()}
-function refresh(){document.getElementById('empAvailable').textContent=money(available());document.getElementById('empUnpaid').textContent=money(totalUnpaid());renderCredits();renderRepay();if(currentRole==='owner')renderOwner()}
-function renderCredits(){const q=(document.getElementById('search')?.value||'').toLowerCase(),body=document.getElementById('creditRows');if(!body)return;body.innerHTML='';db.credits.filter(c=>(c.name+c.phone+c.reason).toLowerCase().includes(q)).forEach((c,i)=>{let tr=document.createElement('tr');[i+1,c.name+' / '+c.phone,c.reason,money(c.amount),money(c.repaid),money(outstanding(c)),c.date].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)})}
-// PASTE YOUR FIREBASE CONFIG HERE
-const firebaseConfig={apiKey:"PASTE",authDomain:"PASTE",projectId:"PASTE",appId:"PASTE"};
+const firebaseConfig = {
+  apiKey: "AIzaSyCd7NtvA2wZmk1acG3567iTZI3Sy-4N0w8",
+  authDomain: "zizi-cc676.firebaseapp.com",
+  projectId: "zizi-cc676",
+  storageBucket: "zizi-cc676.firebasestorage.app",
+  messagingSenderId: "579736534568",
+  appId: "1:579736534568:web:ef9324715d4a389a8bbf1d"
+};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),fs=firebase.firestore(),inc=firebase.firestore.FieldValue.increment;
-fs.enablePersistence().catch(()=>{});
-const $=id=>document.getElementById(id);
-const fresh=()=>({credits:[],capital:0,general:0,opening:0,closing:0,audit:[]});
-let db=fresh(),currentRole=null,stops=[];
-const fail=e=>alert('Not saved or loaded: '+e.message);
-function log(action,details){fs.collection('audit').add({at:Date.now(),time:stamp(),user:currentRole,uid:auth.currentUser.uid,action,details}).catch(fail)}
-function login(){$('loginErr').textContent='';auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value).catch(()=>$('loginErr').textContent='Sign in failed. Check email, password and internet.')}
-function logout(){auth.signOut()}
-auth.onAuthStateChanged(async u=>{stops.forEach(f=>f());stops=[];db=fresh();currentRole=null;
- $('app').classList.add('hidden');$('login').classList.remove('hidden');$('session').textContent='';$('password').value='';
- if(!u)return;
- try{currentRole=(await fs.doc('users/'+u.uid).get()).data().role}catch(e){$('loginErr').textContent='This account has no role yet.';auth.signOut();return}
- $('login').classList.add('hidden');$('app').classList.remove('hidden');$('session').textContent=(currentRole==='owner'?'Owner':'Employee')+' • '+u.email;buildTabs();
- stops.push(fs.collection('credits').onSnapshot(q=>{db.credits=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.at-b.at);refresh()},fail));
- if(currentRole==='owner'){
-  stops.push(fs.doc('shop/totals').onSnapshot(d=>{Object.assign(db,d.data()||{});refresh()},fail));
-  stops.push(fs.collection('audit').orderBy('at','desc').limit(100).onSnapshot(q=>{db.audit=q.docs.map(d=>d.data());refresh()},fail));
- }
+const auth=firebase.auth(), db=firebase.firestore();
+let currentUser=null, role=null, settings={capital:0,generalTotal:0,creditLimit:10000}, cache={credits:[],daily:[],commissions:[]};
+const $=id=>document.getElementById(id), num=id=>Number($(id).value||0), today=()=>new Date().toISOString().slice(0,10);
+$("dayDate").value=today();
+try{db.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn("Offline cache:",e.code));}catch(e){}
+function status(){const online=navigator.onLine;$("connection").textContent=online?"Online":"Offline — entries will sync when connection returns";$("syncStatus").textContent=online?"Connected. Pending changes will sync automatically.":"Offline. Records are stored on this device until connection returns."; $("syncStatus").className="status "+(online?"good":"bad");}
+window.addEventListener("online",status);window.addEventListener("offline",status);status();
+function showTab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(name).classList.remove("hidden");}
+document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("loginBtn").onclick=async()=>{ $("loginMsg").textContent="Signing in…";try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);$("loginMsg").textContent="";}catch(e){$("loginMsg").textContent=e.message;}};
+$("logoutBtn").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ if(!user){$("login").classList.remove("hidden");$("app").classList.add("hidden");return;}
+ try{
+  const u=await db.collection("users").doc(user.uid).get();
+  if(!u.exists||!["owner","employee"].includes(u.data().role)){await auth.signOut();$("loginMsg").textContent="Account role is not configured. Ask the owner to set it up.";return;}
+  role=u.data().role;$("login").classList.add("hidden");$("app").classList.remove("hidden");
+  $("who").textContent=user.email;$("role").textContent=role.toUpperCase();
+  $("ownerTab").classList.toggle("hidden",role!=="owner");
+  $("owner").classList.toggle("hidden",role!=="owner");
+  watchData();status();
+ }catch(e){$("loginMsg").textContent="Could not load account role: "+e.message;}
 });
-$('creditForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(camount.value);if(!Number.isInteger(amount)||amount<=0||amount>available()){creditMsg.textContent='Amount is above the available allocation of '+money(available())+'.';return}
- const c={at:Date.now(),name:cname.value.trim(),phone:cphone.value.trim(),reason:creason.value.trim(),amount,repaid:0,date:stamp(),by:auth.currentUser.uid};fs.collection('credits').add(c).catch(fail);log('Credit entered',c.name+' • '+money(amount));creditForm.reset();creditMsg.textContent='Credit saved.'});
-function renderRepay(){const s=$('repayCredit'),old=s.value;s.innerHTML='';db.credits.filter(c=>outstanding(c)>0).forEach(c=>s.add(new Option(c.name+' ('+c.phone+') — '+money(outstanding(c))+' due',c.id)));if([...s.options].some(o=>o.value===old))s.value=old;if(!s.options.length)s.add(new Option('No unpaid credits',''))}
-function repay(){const c=db.credits.find(x=>x.id===repayCredit.value),a=Number(repayAmount.value);if(!c||!Number.isInteger(a)||a<=0||a>outstanding(c)){repayMsg.textContent='Enter a valid repayment not greater than the outstanding amount.';return}fs.doc('credits/'+c.id).update({repaid:inc(a)}).catch(fail);log('Repayment recorded',c.name+' • '+money(a));repayAmount.value='';repayMsg.textContent='Repayment saved.'}
-function renderOwner(){capitalView.textContent=money(db.capital);generalView.textContent=money(db.general);differenceView.textContent=money(db.closing-db.opening);ownerUnpaid.textContent=money(totalUnpaid());if(document.activeElement!==opening)opening.value=db.opening;if(document.activeElement!==closing)closing.value=db.closing;
- auditRows.innerHTML='';db.audit.forEach(a=>{const tr=auditRows.insertRow();[a.time,a.user,a.action,a.details].forEach(v=>tr.insertCell().textContent=v)})}
-const totals=x=>fs.doc('shop/totals').set(x,{merge:true}).catch(fail);
-function saveDaily(){const o=Number(opening.value)||0,c=Number(closing.value)||0;totals({opening:o,closing:c});log('Daily totals updated','Opening '+money(o)+', closing '+money(c));dailyMsg.textContent='Daily totals saved.'}
-function change(field,label,type,amt,why){const a=Number(amt.value),r=why.value.trim();if(a<=0||!r){alert('Enter an amount and reason.');return}totals({[field]:inc(type==='add'?a:-a)});log(label+' '+type,money(a)+' • '+r);amt.value='';why.value=''}
-function capitalChange(){change('capital','Working capital',capType.value,capAmount,capReason)}
-function generalChange(){change('general','General total',genType.value,genAmount,genReason)}
-function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='ZIZI-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();log('Backup downloaded','Backup file created')}
-async function restore(){const f=restoreFile.files[0];if(!f){alert('Choose a backup JSON file first.');return}if(!confirm('Import these records? Totals will be replaced.'))return;
- try{const x=JSON.parse(await f.text());for(const c of x.credits){const id=String(c.id);await fs.doc('credits/'+id).set({...c,id,at:c.at||Math.floor(Number(c.id))||Date.now()})}
- await fs.doc('shop/totals').set({capital:x.capital||0,general:x.general||0,opening:x.opening||0,closing:x.closing||0});log('Backup imported',x.credits.length+' credits');alert('Records imported.')}catch(e){fail(e)}}
-</script></body></html>
+function watchData(){
+ db.collection("shop").doc("settings").onSnapshot(s=>{if(s.exists){settings={...settings,...s.data()};if(role==="owner"){$("capital").value=settings.capital||0;$("generalTotal").value=settings.generalTotal||0;$("creditLimit").value=settings.creditLimit??10000;}}});
+ const q=role==="owner"?db.collection("dailyReports"):db.collection("dailyReports").where("by","==",currentUser.uid);
+ q.orderBy("date","desc").limit(100).onSnapshot(s=>{cache.daily=s.docs.map(d=>({id:d.id,...d.data()}));renderRecords();},e=>console.warn(e));
+ const cq=role==="owner"?db.collection("credits"):db.collection("credits").where("by","==",currentUser.uid);
+ cq.orderBy("createdAt","desc").limit(100).onSnapshot(s=>{cache.credits=s.docs.map(d=>({id:d.id,...d.data()}));renderRecords();renderCreditInfo();},e=>console.warn(e));
+ const mq=role==="owner"?db.collection("commissions"):db.collection("commissions").where("by","==",currentUser.uid);
+ mq.orderBy("createdAt","desc").limit(100).onSnapshot(s=>{cache.commissions=s.docs.map(d=>({id:d.id,...d.data()}));renderRecords();renderCommissionInfo();},e=>console.warn(e));
+}
+function renderCreditInfo(){const outstanding=cache.credits.reduce((a,c)=>a+Math.max(0,(c.amount||0)-(c.repaid||0)),0);$("creditInfo").innerHTML=`<p><b>Outstanding credit:</b> UGX ${outstanding.toLocaleString()}</p><p><b>Credit limit:</b> UGX ${(settings.creditLimit||0).toLocaleString()}</p>`;}
+function renderCommissionInfo(){const month=today().slice(0,7);const sum=cache.commissions.filter(x=>(x.date||"").startsWith(month)).reduce((a,x)=>a+(x.amount||0),0);$("commissionInfo").innerHTML=`<p><b>This month:</b> UGX ${sum.toLocaleString()}</p><p class="muted">Older entries remain in records for the owner.</p>`;}
+function renderRecords(){
+ const all=[...cache.daily.map(x=>({...x,type:"Daily"})),...cache.credits.map(x=>({...x,type:"Credit"})),...cache.commissions.map(x=>({...x,type:"Commission"}))].sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,40);
+ $("recordList").innerHTML=all.map(x=>`<div class="record"><b>${x.type}</b> — ${x.date||""}<br><small>ID: ${x.id}</small><br>${x.type==="Credit"?`${x.name||""} • UGX ${(x.amount||0).toLocaleString()} • repaid UGX ${(x.repaid||0).toLocaleString()}`:x.type==="Commission"?`${x.description||""} • UGX ${(x.amount||0).toLocaleString()}`:`Cash close: UGX ${(x.closeCash||0).toLocaleString()} • Float close: UGX ${(x.closeFloat||0).toLocaleString()}`}</div>`).join("")||"No records yet.";
+}
+$("saveDaily").onclick=async()=>{
+ const data={date:$("dayDate").value,openCash:num("openCash"),closeCash:num("closeCash"),openFloat:num("openFloat"),closeFloat:num("closeFloat"),note:$("dailyNote").value.trim(),by:currentUser.uid,capitalSnapshot:settings.capital||0,generalTotalSnapshot:settings.generalTotal||0,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+ if(!data.date){alert("Choose a date");return;}
+ try{await db.collection("dailyReports").doc(currentUser.uid+"_"+data.date).set(data);const cashDiff=data.closeCash-data.openCash,floatDiff=data.closeFloat-data.openFloat;$("dailyResult").textContent=`Saved. Cash movement: UGX ${cashDiff.toLocaleString()}; float movement: UGX ${floatDiff.toLocaleString()}. These movements alone are not net profit/loss.`;}catch(e){alert(e.message);}
+};
+$("addCredit").onclick=async()=>{
+ const amount=num("creditAmount"),name=$("creditName").value.trim();
+ if(!name||amount<=0){alert("Enter customer name and a valid amount");return;}
+ const outstanding=cache.credits.reduce((a,c)=>a+Math.max(0,(c.amount||0)-(c.repaid||0)),0);
+ if(outstanding+amount>(settings.creditLimit||0)){alert("Credit limit would be exceeded. Ask the owner to review the limit.");return;}
+ try{await db.collection("credits").add({name,phone:$("creditPhone").value.trim(),reason:$("creditReason").value.trim(),amount,repaid:0,date:today(),by:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("creditName").value=$("creditPhone").value=$("creditReason").value=$("creditAmount").value="";}catch(e){alert(e.message);}
+};
+$("repayCredit").onclick=async()=>{
+ const id=$("repayId").value.trim(),amount=num("repayAmount"),c=cache.credits.find(x=>x.id===id);
+ if(!c||amount<=0||amount>(c.amount-c.repaid)){alert("Check the credit ID and repayment amount");return;}
+ try{await db.collection("credits").doc(id).update({repaid:firebase.firestore.FieldValue.increment(amount),lastRepaymentAt:firebase.firestore.FieldValue.serverTimestamp()});$("repayId").value=$("repayAmount").value="";}catch(e){alert(e.message);}
+};
+$("addCommission").onclick=async()=>{
+ const amount=num("commissionAmount"),description=$("commissionDesc").value.trim();
+ if(amount<=0||!description){alert("Enter a description and amount");return;}
+ try{await db.collection("commissions").add({description,amount,date:today(),by:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("commissionDesc").value=$("commissionAmount").value="";}catch(e){alert(e.message);}
+};
+$("saveSettings").onclick=async()=>{
+ if(role!=="owner")return;
+ try{await db.collection("shop").doc("settings").set({capital:num("capital"),generalTotal:num("generalTotal"),creditLimit:num("creditLimit"),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});alert("Owner settings saved.");}catch(e){alert(e.message);}
+};
+$("backupBtn").onclick=()=>{const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),daily:cache.daily,credits:cache.credits,commissions:cache.commissions},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ZIZI-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
+</script>
+</body></html>
